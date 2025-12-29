@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archivo de seguimiento: La Biblia</title>
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3 {
+            font-family: 'Merriweather', serif;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+    const { useState, useEffect } = React;
+
+    const BIBLE_DATA = {
+        oldTestament: [
+            { id: "gen", name: "Génesis", chapters: 50, desc: "El origen, el Arca, Abraham" },
+            { id: "exo", name: "Éxodo", chapters: 40, desc: "Salida de Egipto y los 10 Mandamientos" },
+            { id: "lev", name: "Levítico", chapters: 27, desc: "Leyes de santidad y sacrificios" },
+            { id: "num", name: "Números", chapters: 36, desc: "Censo y travesía por el desierto" },
+            { id: "deu", name: "Deuteronomio", chapters: 34, desc: "Repaso de la ley" },
+            { id: "jos", name: "Josué", chapters: 24, desc: "Conquista de la tierra y batallas" },
+            { id: "jue", name: "Jueces", chapters: 21, desc: "Caos y héroes como Sansón" },
+            { id: "rut", name: "Rut", chapters: 4, desc: "Lealtad y redención" },
+            { id: "1sam", name: "1 Samuel", chapters: 31, desc: "Samuel, Saúl y el joven David" },
+            { id: "2sam", name: "2 Samuel", chapters: 24, desc: "El reinado y las crisis de David" },
+            { id: "1rey", name: "1 Reyes", chapters: 22, desc: "Salomón y división del reino" },
+            { id: "2rey", name: "2 Reyes", chapters: 25, desc: "Caída de los reinos y exilio" },
+            { id: "1cro", name: "1 Crónicas", chapters: 29, desc: "Genealogías y repaso de David" },
+            { id: "2cro", name: "2 Crónicas", chapters: 36, desc: "Historia de los reyes hasta el exilio" },
+            { id: "esd", name: "Esdras", chapters: 10, desc: "El regreso y reconstrucción del Templo" },
+            { id: "neh", name: "Nehemías", chapters: 13, desc: "Reconstrucción de los muros" },
+            { id: "est", name: "Ester", chapters: 10, desc: "Una reina salvando a su pueblo" },
+            { id: "job", name: "Job", chapters: 42, desc: "El sentido del sufrimiento" },
+            { id: "sal", name: "Salmos", chapters: 150, desc: "Canciones para cada emoción" },
+            { id: "pro", name: "Proverbios", chapters: 31, desc: "Sabiduría práctica diaria" },
+            { id: "ecl", name: "Eclesiastés", chapters: 12, desc: "El sentido de la vida" },
+            { id: "can", name: "Cantar de los Cantares", chapters: 8, desc: "Poesía sobre el amor" },
+            { id: "isa", name: "Isaías", chapters: 66, desc: "Profecías sobre el Mesías" },
+            { id: "jer", name: "Jeremías", chapters: 52, desc: "Avisos antes de la caída" },
+            { id: "lam", name: "Lamentaciones", chapters: 5, desc: "Poemas de duelo" },
+            { id: "eze", name: "Ezequiel", chapters: 48, desc: "Visiones y nuevo corazón" },
+            { id: "dan", name: "Daniel", chapters: 12, desc: "Fe en el foso e historias proféticas" },
+            { id: "min", name: "Oseas a Malaquías", chapters: "12 libros", desc: "Mensajes directos (Profetas Menores)" },
+        ],
+        newTestament: [
+            { id: "mat", name: "Mateo", chapters: 28, desc: "Jesús como Rey; Sermón del Monte" },
+            { id: "mar", name: "Marcos", chapters: 16, desc: "Acción rápida y Jesús como siervo" },
+            { id: "luc", name: "Lucas", chapters: 24, desc: "Jesús como hombre; detalles médicos" },
+            { id: "juan", name: "Juan", chapters: 21, desc: "Jesús como Dios; muy espiritual" },
+            { id: "hec", name: "Hechos", chapters: 28, desc: "La aventura de la Iglesia primitiva" },
+            { id: "rom", name: "Romanos", chapters: 16, desc: "Teología profunda y fe" },
+            { id: "1cor", name: "1 Corintios", chapters: 16, desc: "Orden en la comunidad" },
+            { id: "2cor", name: "2 Corintios", chapters: 13, desc: "La debilidad y el corazón de Pablo" },
+            { id: "gal", name: "Gálatas", chapters: 6, desc: "Libertad frente a la ley" },
+            { id: "efe", name: "Efesios", chapters: 6, desc: "Identidad y armadura de Dios" },
+            { id: "fil", name: "Filipenses", chapters: 4, desc: "Manual del gozo y la paz" },
+            { id: "col", name: "Colosenses", chapters: 4, desc: "Supremacía de Cristo" },
+            { id: "1tes", name: "1 Tesalonicenses", chapters: 5, desc: "Ánimo sobre el futuro" },
+            { id: "2tes", name: "2 Tesalonicenses", chapters: 3, desc: "El regreso del Señor" },
+            { id: "1tim", name: "1 Timoteo", chapters: 6, desc: "Instrucciones para líderes jóvenes" },
+            { id: "2tim", name: "2 Timoteo", chapters: 4, desc: "El testamento final de Pablo" },
+            { id: "tit", name: "Tito", chapters: 3, desc: "Organización de comunidades" },
+            { id: "film", name: "Filemón", chapters: 1, desc: "Perdón y fraternidad" },
+            { id: "heb", name: "Hebreos", chapters: 13, desc: "Jesús como el Sumo Sacerdote" },
+            { id: "san", name: "Santiago", chapters: 5, desc: "Fe práctica y acción" },
+            { id: "1ped", name: "1 Pedro", chapters: 5, desc: "Esperanza bajo presión" },
+            { id: "2ped", name: "2 Pedro", chapters: 3, desc: "Advertencia contra el engaño" },
+            { id: "1juan", name: "1 Juan", chapters: 5, desc: "El amor de Dios en nosotros" },
+            { id: "2juan", name: "2 Juan", chapters: 1, desc: "Andar en la verdad" },
+            { id: "3juan", name: "3 Juan", chapters: 1, desc: "Sobre el servicio a los demás" },
+            { id: "jud", name: "Judas", chapters: 1, desc: "Defender la fe contra lo falso" },
+            { id: "apo", name: "Apocalipsis", chapters: 22, desc: "La victoria final y el cielo" },
+        ]
+    };
+
+    const IconBook = () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-book text-amber-700">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+    );
+
+    const IconCheck = () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+    );
+
+    const BookRow = ({ book, progressData, onToggle, onUpdateInput }) => {
+        const isCompleted = progressData?.completed || false;
+        const currentCap = progressData?.cap || "";
+        const currentVer = progressData?.ver || "";
+
+        return (
+            <div className={`
+                group relative flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl border transition-all duration-300
+                ${isCompleted 
+                    ? "bg-green-50 border-green-200 shadow-sm" 
+                    : "bg-white border-stone-200 shadow-sm hover:shadow-md hover:border-amber-200"}
+            `}>
+                
+                <div className="flex items-start gap-4 flex-1 w-full">
+                    {/* Checkbox */}
+                    <button 
+                        onClick={() => onToggle(book.id)}
+                        className={`
+                            mt-1 flex-shrink-0 w-6 h-6 rounded border-2 flex items-center justify-center transition-colors
+                            ${isCompleted ? "bg-green-500 border-green-500" : "bg-white border-stone-300 hover:border-stone-400"}
+                        `}
+                        aria-label={`Marcar ${book.name} como completado`}
+                    >
+                        {isCompleted && <IconCheck />}
+                    </button>
+
+                    <div className="flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className={`font-serif text-lg font-bold leading-tight ${isCompleted ? "text-green-800 line-through decoration-green-800/30" : "text-stone-800"}`}>
+                                {book.name}
+                            </h3>
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 font-medium">
+                                {book.chapters} {typeof book.chapters === 'number' ? 'caps' : ''}
+                            </span>
+                        </div>
+                        <p className={`text-sm mt-1 leading-snug ${isCompleted ? "text-green-700/70" : "text-stone-500"}`}>
+                            {book.desc}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-1 sm:gap-2 w-full sm:w-auto mt-2 sm:mt-0 bg-stone-50 p-1.5 rounded-lg border border-stone-100">
+                    <span className="text-xs font-semibold text-stone-400 uppercase tracking-wider pl-1 hidden sm:inline">Progreso:</span>
+                    <div className="flex items-center bg-white rounded border border-stone-200 focus-within:border-amber-400 focus-within:ring-1 focus-within:ring-amber-200 transition-all">
+                        <input 
+                            type="text" 
+                            placeholder="Cap"
+                            maxLength="3"
+                            value={currentCap}
+                            onChange={(e) => onUpdateInput(book.id, 'cap', e.target.value)}
+                            className="w-12 text-center text-sm py-1.5 outline-none text-stone-700 placeholder-stone-300 rounded-l"
+                        />
+                        <span className="text-stone-300 font-bold">:</span>
+                        <input 
+                            type="text" 
+                            placeholder="Ver"
+                            maxLength="3"
+                            value={currentVer}
+                            onChange={(e) => onUpdateInput(book.id, 'ver', e.target.value)}
+                            className="w-12 text-center text-sm py-1.5 outline-none text-stone-700 placeholder-stone-300 rounded-r"
+                        />
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    const SectionHeader = ({ title, icon, colorClass, onClick, jumpText }) => (
+        <div 
+            onClick={onClick}
+            className={`
+                sticky top-0 z-10 flex items-center justify-between py-4 mb-4 
+                backdrop-blur-md bg-[#f3f4f6]/95 border-b border-stone-200 
+                cursor-pointer group select-none transition-colors hover:bg-stone-100/50
+            `}
+        >
+            <div className="flex items-center gap-2">
+                <div className={`p-2 rounded-lg ${colorClass} text-white shadow-sm`}>
+                    {icon}
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-stone-800 font-serif">{title}</h2>
+            </div>
+            
+            {/* Indicador de salto */}
+            <div className="flex items-center gap-1 text-xs font-medium text-stone-400 group-hover:text-amber-600 transition-colors pr-2">
+                <span className="hidden sm:inline">{jumpText}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-up-down"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>
+            </div>
+        </div>
+    );
+
+    const App = () => {
+        const [progress, setProgress] = useState(() => {
+            const saved = localStorage.getItem('bible-tracker-v1');
+            return saved ? JSON.parse(saved) : {};
+        });
+
+        useEffect(() => {
+            localStorage.setItem('bible-tracker-v1', JSON.stringify(progress));
+        }, [progress]);
+
+        const toggleBook = (id) => {
+            setProgress(prev => ({
+                ...prev,
+                [id]: {
+                    ...prev[id],
+                    completed: !prev[id]?.completed
+                }
+            }));
+        };
+
+        const updateInput = (id, field, value) => {
+            setProgress(prev => ({
+                ...prev,
+                [id]: {
+                    ...prev[id],
+                    [field]: value
+                }
+            }));
+        };
+
+        const resetProgress = () => {
+            if(confirm("¿Estás seguro de que quieres borrar todo tu progreso? Esta acción no se puede deshacer.")) {
+                setProgress({});
+            }
+        };
+
+        const scrollToSection = (id) => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        const totalBooks = BIBLE_DATA.oldTestament.length + BIBLE_DATA.newTestament.length;
+        const completedBooks = Object.values(progress).filter(p => p.completed).length;
+        const percent = Math.round((completedBooks / totalBooks) * 100);
+
+        return (
+            <div className="min-h-screen pb-20">
+                <header className="bg-stone-900 text-stone-100 py-8 sm:py-12 px-4 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-amber-600 rounded-full blur-3xl opacity-10 transform translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+                    <div className="max-w-3xl mx-auto relative z-10">
+                        <div className="flex items-center gap-3 mb-2 opacity-80">
+                            <IconBook />
+                            <span className="text-amber-500 font-bold tracking-widest text-xs uppercase">Biblia</span>
+                        </div>
+                        <div className="bg-stone-800 rounded-2xl p-4 border border-stone-700">
+                            <div className="flex justify-between items-end mb-2">
+                                <span className="text-stone-300 font-medium text-sm">Progreso Global</span>
+                                <span className="text-amber-400 font-bold text-2xl font-serif">{percent}%</span>
+                            </div>
+                            <div className="w-full bg-stone-700 h-3 rounded-full overflow-hidden">
+                                <div 
+                                    className="bg-gradient-to-r from-amber-600 to-amber-400 h-full transition-all duration-1000 ease-out rounded-full"
+                                    style={{ width: `${percent}%` }}
+                                ></div>
+                            </div>
+                            <div className="mt-2 text-right text-xs text-stone-500">
+                                {completedBooks} de {totalBooks} libros completados
+                            </div>
+                        </div>
+                    </div>
+                </header>
+                <main className="max-w-3xl -mt-6 align-middle mx-auto px-4">
+                    <div className="h-6"></div>
+                    <section id="section-at" className="mb-12 scroll-mt-24">
+                        {/*<SectionHeader 
+                            title="Antiguo Testamento" 
+                            icon={<span className="font-serif font-bold text-lg w-[100vw]">AT</span>}
+                            colorClass="bg-amber-700"
+                            onClick={() => scrollToSection('section-nt')}
+                            jumpText="Ir a Nuevo Testamento"
+                        /> */}
+                        <SectionHeader 
+                            title="Antiguo Testamento" 
+                            icon={<span className="font-serif font-bold text-lg">AT</span>}
+                            colorClass="bg-amber-700"
+                            onClick={() => scrollToSection('section-nt')}
+                            jumpText="Ir al Nuevo Testamento"
+                            className="ml-300"
+                        />
+                        <div className="grid gap-3">
+                            {BIBLE_DATA.oldTestament.map(book => (
+                                <BookRow 
+                                    key={book.id} 
+                                    book={book} 
+                                    progressData={progress[book.id]} 
+                                    onToggle={toggleBook} 
+                                    onUpdateInput={updateInput} 
+                                />
+                            ))}
+                        </div>
+                    </section>
+                    <section id="section-nt" className="mb-16 scroll-mt-24">
+                        <SectionHeader 
+                            title="Nuevo Testamento" 
+                            icon={<span className="font-serif font-bold text-lg">NT</span>}
+                            colorClass="bg-amber-500"
+                            onClick={() => scrollToSection('section-at')}
+                            jumpText="Ir al Antiguo Testamento"
+                        />
+                        <div className="grid gap-3">
+                            {BIBLE_DATA.newTestament.map(book => (
+                                <BookRow 
+                                    key={book.id} 
+                                    book={book} 
+                                    progressData={progress[book.id]} 
+                                    onToggle={toggleBook} 
+                                    onUpdateInput={updateInput} 
+                                />
+                            ))}
+                        </div>
+                    </section>
+                    <footer className="text-center pt-8 border-t border-stone-200">
+                        <button 
+                            onClick={resetProgress}
+                            className="text-stone-400 hover:text-red-500 text-sm font-medium transition-colors flex items-center justify-center gap-2 mx-auto"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            Borrar todo el progreso
+                        </button>
+                        <p className="mt-4 text-xs text-stone-300">
+                            Hecho con fe y código.
+                        </p>
+                    </footer>
+                </main>
+            </div>
+        );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+
+</script>
+</body>
+</html>
